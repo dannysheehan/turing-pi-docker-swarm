@@ -8,7 +8,7 @@
 # Configuration is passed as LEGO_* environment variables rather than flags:
 # lego defines nearly every flag on the `run` subcommand rather than globally,
 # so flag ordering is easy to get wrong, and the environment form is immune to
-# it. Verified against lego 5.5.1.
+# it. Verified against lego 5.9.0.
 
 - name: Validate TLS certificate inputs
   ansible.builtin.assert:
