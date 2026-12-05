@@ -52,7 +52,6 @@ keepalived_virtual_router_id: 51
 keepalived_auth_pass: "{{ vault_keepalived_auth_pass | default('') }}"
 
 # Traefik + Komodo (deployed by 04-services / traefik + komodo roles)
-traefik_version: "v3.5"
 traefik_stack_name: traefik
 traefik_replicas: 3
 traefik_stack_dir: /opt/ansible/traefik

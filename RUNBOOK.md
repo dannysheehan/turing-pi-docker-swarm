@@ -526,6 +526,54 @@ While iterating, set `traefik_cert_staging: true`. Production allows only five
 duplicate certificates per week for an identical set of names, and a debugging
 loop exhausts that quickly -- after which you wait, with no way to shorten it.
 
+## Upgrading Traefik
+
+The role pins the official multi-platform Traefik image. Before replacing an
+image, record the service's image reference and each running replica's version,
+and confirm that both HTTPS routes work through every manager and the VIP.
+Keep the previous image available on the managers until validation is complete.
+
+Use the Traefik tag in the services playbook to reconcile the tracked stack:
+
+```sh
+uv run --frozen ansible-playbook 04-services.yml --tags traefik --ask-vault-pass
+```
+
+The stack replaces one replica at a time, stopping its old task first because
+the ports are published in host mode. Swarm rolls back on task failure during
+its monitor window. Watch `docker service ps --no-trunc traefik_traefik` and
+check Komodo and `/ping` directly on each manager as its replacement starts.
+Use `curl --resolve` as shown below so TLS validates the real hostname and
+sends the correct SNI. Check that every manager serves the expected certificate
+and that all three running tasks use the pinned image.
+
+If the application or certificate checks fail, confirm `PreviousSpec` contains
+the recorded pre-upgrade image before rolling back from a manager:
+
+```sh
+docker service inspect traefik_traefik \
+  --format '{{.PreviousSpec.TaskTemplate.ContainerSpec.Image}}'
+docker service rollback traefik_traefik
+```
+
+Verify the restored routes and replicas. Keep the Swarm certificate secrets
+available throughout the upgrade and rollback. If a later reconciliation
+would reapply a failed image, restore the known-good pin before running it.
+
+For the v3.5 to v3.8.0 upgrade, the file provider uses exact `Host` rules,
+standard HTTP forwarding to Komodo, and the file-backed default TLS store.
+The role configures no Traefik authentication or compression middleware,
+client-certificate TLS options, or affected provider credentials. Review
+custom configurations against the [minor migration guide](https://doc.traefik.io/traefik/v3.8/migrate/v3/),
+especially changes to request handling and TLS options. Certificate issuance
+and secret delivery continue through [the existing renewal procedure](#tls-certificate-expired-or-untrusted).
+
+Treat a TLS 1.3 minimum as a separate rollout. Verify clients on both routes,
+including Periphery, and record any client or route that requires TLS 1.2.
+Verify the negotiated key exchange with a client restricted to `X25519MLKEM768`
+and a trusted certificate. A successful TLS 1.3 handshake alone only confirms
+the protocol version. See the [Traefik TLS options reference](https://doc.traefik.io/traefik/reference/routing-configuration/http/tls/tls-options/).
+
 ## Verifying a recovery
 
 Do not stop at "the site loads". Check all four:
@@ -539,7 +587,10 @@ ssh <manager> 'docker service ls'
 
 # Every Traefik replica proxies to Core, not just the one behind the VIP
 for m in <manager-ips>; do
-  curl -sk -o /dev/null -w "$m -> %{http_code}\n" -H 'Host: <komodo-domain>' https://$m/
+  curl --fail --silent --show-error --resolve "<komodo-domain>:443:$m" \
+    -o /dev/null -w "$m Komodo -> %{http_code}\n" 'https://<komodo-domain>/'
+  curl --fail --silent --show-error --resolve "<traefik-domain>:443:$m" \
+    -o /dev/null -w "$m ping -> %{http_code}\n" 'https://<traefik-domain>/ping'
 done
 
 # Agents: all servers Ok in Komodo
