@@ -29,7 +29,7 @@ traefik_cert_enabled: false
 traefik_cert_domains: []
 traefik_cert_email: "{{ traefik_acme_email }}"
 # Pinned: lego is handling account keys and private material.
-traefik_cert_lego_image: goacme/lego:v5.5.1@sha256:9c446e8ce05155f87475ce87392a5c55472a7ecd06e244752f762d2f4b162e8d
+traefik_cert_lego_image: goacme/lego:v5.9.0@sha256:25e4405a2a400f7d6a2b2802659b72972555805eb9b91a634def160cf69a47ef
 # Controller-side state: the ACME account key and issued certificates live here
 # and MUST persist between runs, or every run registers a new ACME account.
 traefik_cert_state_dir: "{{ lookup('env', 'HOME') }}/.local/share/turing-pi-lego"
