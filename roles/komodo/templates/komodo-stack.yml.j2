@@ -43,8 +43,10 @@ services:
       replicas: 1
       # No max_attempts: a transient outage of the external database must not
       # make Swarm abandon the task permanently.
+      # Restart clean exits too: after the 2026-09-25 power outage FerretDB
+      # exited 0 and on-failure left the service at 0/1 indefinitely.
       restart_policy:
-        condition: on-failure
+        condition: any
         delay: 10s
       # failure_action: continue, not rollback. A 30s monitor window would
       # treat a slow external database as a failed update and silently revert
@@ -94,8 +96,9 @@ services:
     deploy:
       mode: replicated
       replicas: 1
+      # Core is a persistent service, even when shutdown returns exit code 0.
       restart_policy:
-        condition: on-failure
+        condition: any
         delay: 10s
       update_config:
         parallelism: 1

@@ -47,10 +47,42 @@ Read them together:
 | all `Ready` | `Pending` | [3 — cannot schedule](#scenario-3-komodo-cannot-schedule) |
 | all `Ready` | prolonged `Preparing` | [Image preparation stalled](#image-preparation-stalled) |
 | all `Ready` | restarting / `Failed` | [4 — Komodo crash loop](#scenario-4-komodo-is-crash-looping) |
+| all `Ready` | FerretDB `Complete`, `0/1`, no replacement | [Power outage recovery](#power-outage-recovery) |
 | a node returns after a failure | any | [5 — node rejoining](#scenario-5-a-failed-node-rejoins) |
 
 A `docker node ls` that hangs rather than answers is itself the diagnosis: the
 manager you asked has no quorum to answer from. Go to scenario 2.
+
+## Power outage recovery
+
+Check the external PostgreSQL host as well as the seven Swarm nodes. On
+2026-09-25 all nodes and the Traefik VIP returned, but PostgreSQL was
+unreachable from the nodes (`No route to host` to its port 5432). FerretDB's
+last task exited with code 0 and the old `on-failure` restart policy left it
+at `0/1` with no replacement. Core then failed to resolve `ferretdb` and the
+Komodo URL returned HTTP 502.
+
+After PostgreSQL returned, recovery was verified at approximately 16:31 AEST:
+FerretDB became healthy, both Komodo services reached `1/1`, the Komodo URL
+returned 200, and all seven Periphery agents logged back in without another
+manual service restart.
+
+Both persistent Komodo services now use `restart_policy.condition: any`,
+with a 10-second delay and unlimited attempts. This also restarts clean
+exits; `on-failure` only restarts non-zero exits (see the
+[Docker restart policy reference](https://docs.docker.com/reference/compose-file/deploy/#restart_policy)).
+For an existing deployment still using the old policy, apply the correction:
+
+```sh
+ssh <manager> 'docker service update --detach=true --restart-condition any komodo_ferretdb'
+ssh <manager> 'docker service update --detach=true --restart-condition any komodo_komodo-core'
+```
+
+Restore the external database host and verify that port 5432 is reachable
+from a cluster node. Retry policies cannot bring that host back. Then verify
+both Komodo services remain `1/1`, the Komodo URL returns 200, and Periphery
+agents reconnect. A healthy Swarm quorum does not require a forced cluster
+rebuild or a backup restore for this failure.
 
 ## What is not automatic
 
