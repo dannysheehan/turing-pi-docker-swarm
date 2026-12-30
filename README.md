@@ -427,3 +427,9 @@ the same Turing Pi chassis, switch, and power failure domain, so three-manager
 Raft quorum does not protect against chassis, switch, or power loss. Swarm
 autolock stays disabled for unattended power recovery; encrypted backups are
 the recovery control.
+
+## AI-assisted development
+
+The maintainer has used AI tools to help develop this project and update
+its documentation. The maintainer decides which changes to merge and
+remains responsible for the project.
