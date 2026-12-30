@@ -428,8 +428,8 @@ Raft quorum does not protect against chassis, switch, or power loss. Swarm
 autolock stays disabled for unattended power recovery; encrypted backups are
 the recovery control.
 
-## AI-assisted maintenance
+## AI-assisted development
 
-The maintainer uses AI tools to help maintain this project, including its
-documentation. The maintainer decides which changes to merge and remains
-responsible for the project.
+The maintainer has used AI tools to help develop this project and update
+its documentation. The maintainer decides which changes to merge and
+remains responsible for the project.
