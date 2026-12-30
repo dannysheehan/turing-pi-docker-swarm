@@ -12,3 +12,10 @@ examples.
 
 Security reports will be acknowledged and assessed before public disclosure.
 There is currently no guaranteed response-time or supported-release window.
+
+## Supply chain
+
+Ansible collections install only from upstream Git repositories at pinned
+commit SHAs. GitHub Actions are SHA-pinned, and production container images
+are digest-pinned. Renovate proposes dependency updates; Dependabot security
+alerts should remain enabled as a repository setting.

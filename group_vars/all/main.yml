@@ -60,6 +60,7 @@ traefik_backend_network: komodo_back
 traefik_acme_storage_dir: /mnt/dietpi_userdata/traefik
 traefik_komodo_backend_url: http://komodo-core:9120
 
+# renovate: datasource=docker depName=ghcr.io/moghtech/komodo-core versioning=docker
 komodo_image: ghcr.io/moghtech/komodo-core:2.3.2@sha256:7ae1d1547b16f1fd88902050105d80bbefc41b3023baf1f6dbc2b8df47ecb526
 komodo_stack_name: komodo
 komodo_stack_dir: /opt/ansible/komodo
@@ -89,6 +90,7 @@ komodo_jwt_secret_reference: op://Turing-Pi/Komodo/jwt-secret  # pragma: allowli
 # the tasks sat Pending against six healthy nodes they were not allowed to use.
 # Moving Postgres off the cluster removed both the pinning and the single point
 # of failure, and freed roughly a third of a 1GB node's memory.
+# renovate: datasource=docker depName=ghcr.io/ferretdb/ferretdb versioning=docker
 komodo_ferretdb_image: ghcr.io/ferretdb/ferretdb:2.7.0@sha256:5706414241eb84f0515512c37b46db0f1b1eac9e5ceb7e4c2523211c184b1985
 # The FerretDB image is distroless and runs as ferretdb:ferretdb (uid/gid 1000),
 # so a root-owned secret would be unreadable to it.
