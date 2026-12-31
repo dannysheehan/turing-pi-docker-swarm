@@ -1,0 +1,75 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigests"
+  ],
+  "minimumReleaseAge": "7 days",
+  "internalChecksFilter": "strict",
+  "automerge": false,
+  "packageRules": [
+    {
+      "description": "Pin GitHub Actions and pre-commit hooks to commit SHAs",
+      "matchManagers": [
+        "github-actions",
+        "pre-commit"
+      ],
+      "pinDigests": true
+    },
+    {
+      "description": "Pin Docker images to tag@sha256 digests",
+      "matchDatasources": [
+        "docker"
+      ],
+      "pinDigests": true
+    },
+    {
+      "description": "Keep Ansible collection Git installs pinned to the release-tag commit",
+      "matchDepTypes": [
+        "ansible-git"
+      ],
+      "pinDigests": true
+    },
+    {
+      "description": "GHCR and similar registries may omit release timestamps; review those Docker updates manually",
+      "matchDatasources": [
+        "docker"
+      ],
+      "minimumReleaseAgeBehaviour": "timestamp-optional"
+    }
+  ],
+  "vulnerabilityAlerts": {
+    "minimumReleaseAge": null
+  },
+  "ansible-galaxy": {
+    "enabled": false
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Update Ansible collections from upstream Git, keeping commit SHA pins and release-tag comments",
+      "managerFilePatterns": [
+        "/^collections/requirements\\.yml$/"
+      ],
+      "matchStrings": [
+        "# collection: [a-z0-9_]+\\.[a-z0-9_]+\\n  - name: https://github\\.com/(?<depName>[\\w.-]+/[\\w.-]+)\\.git\\n    type: git\\n    version: \"(?<currentDigest>[a-f0-9]{40})\" # tag=(?<currentValue>v?\\d+\\.\\d+\\.\\d+)"
+      ],
+      "datasourceTemplate": "github-tags",
+      "versioningTemplate": "semver",
+      "depTypeTemplate": "ansible-git"
+    },
+    {
+      "customType": "regex",
+      "description": "Update annotated version variables, including digest-pinned Docker images",
+      "managerFilePatterns": [
+        "/\\.(?:yml|yaml|toml)$/",
+        "/\\.ya?ml\\.example$/"
+      ],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>[^\\s]+) depName=(?<depName>[^\\s]+)(?: versioning=(?<versioning>[^\\s]+))?(?: extractVersion=(?<extractVersion>[^\\s]+))?\\n[^\\n]*?(?<currentValue>v?[0-9][^\\s\"'@#]*)@(?<currentDigest>sha256:[a-f0-9]{64})",
+        "# renovate: datasource=(?<datasource>[^\\s]+) depName=(?<depName>[^\\s]+)(?: versioning=(?<versioning>[^\\s]+))?(?: extractVersion=(?<extractVersion>[^\\s]+))?\\n[^\\n@]*?[:=][ \\t]*[\"']?(?<currentValue>[^\\s\"'#@]+)[\"']?[ \\t]*(?:#[^\\n]*)?(?:\\n|$)"
+      ],
+      "versioningTemplate": "{{#if versioning}}{{{versioning}}}{{else}}semver-coerced{{/if}}"
+    }
+  ]
+}

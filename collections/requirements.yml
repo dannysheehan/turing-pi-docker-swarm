@@ -1,8 +1,20 @@
 ---
+# Install with:
+#   ansible-galaxy collection install --no-deps -r collections/requirements.yml -p collections
+# Collections come only from upstream Git repositories, pinned to the commit
+# SHA of the release tag in the trailing comment. Do not install from Galaxy.
+# community.library_inventory_filtering_v1 is a transitive dependency of
+# community.general and is listed explicitly because installs use --no-deps.
 collections:
-  - name: ansible.posix
-    version: 2.2.2
-  - name: community.general
-    version: 13.3.0
-  - name: community.library_inventory_filtering_v1
-    version: 1.1.5
+  # collection: ansible.posix
+  - name: https://github.com/ansible-collections/ansible.posix.git
+    type: git
+    version: "e98d9a0756458be1ac710988498000973889075c" # tag=2.2.2  # pragma: allowlist secret
+  # collection: community.general
+  - name: https://github.com/ansible-collections/community.general.git
+    type: git
+    version: "b769653cf67fe38095746e3d97739860c4c1a6f2" # tag=13.3.0  # pragma: allowlist secret
+  # collection: community.library_inventory_filtering_v1
+  - name: https://github.com/ansible-collections/community.library_inventory_filtering.git
+    type: git
+    version: "5f70dd8678885157cb186e8b64382a30cab3e12f" # tag=1.1.5  # pragma: allowlist secret

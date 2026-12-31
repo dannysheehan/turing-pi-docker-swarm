@@ -49,24 +49,29 @@ Replace every documentation address, cluster ID, NAS path, timezone, and
 source control.
 
 Use `uv` to create and synchronize the locked controller environment. Ansible
-Galaxy remains responsible for the pinned collection because collections are
-not Python packages. `ansible.cfg` restricts role and collection discovery to
-this repository and stores controller/Galaxy runtime data and connection
-sockets under `.ansible/`:
+collections install only from their upstream Git repositories, pinned to the
+full commit SHA of the release tag recorded beside each entry. Installs use
+`--no-deps`, so every required collection, including transitive dependencies,
+is listed in `collections/requirements.yml`. Do not install collections from
+Galaxy. `git` is required for those installs. `ansible.cfg` restricts role and
+collection discovery to this repository and stores controller runtime data and
+connection sockets under `.ansible/`:
 
 ```sh
-uv sync --frozen
-uv run --frozen ansible-galaxy collection install \
-  --collections-path collections \
-  -r collections/requirements.yml
+make setup
 make validate
 ```
 
-After the lock file exists, `make setup` performs the first two commands.
+Each setup builds the collections in an empty directory and replaces the
+generated `collections/ansible_collections/` tree. Keep local work outside it.
+Validation checks the requirements and installed files against a local
+receipt in `.ansible/`. This detects stale or modified installs between runs.
+The receipt is local state and cannot authenticate a compromised controller.
 Every validation command runs through `uv run --frozen`, so it cannot silently
-resolve newer controller dependencies. Installed Galaxy content lives under
+resolve newer controller dependencies. Installed collection content lives under
 the ignored `collections/ansible_collections/` tree; only the pinned
-`collections/requirements.yml` interface is committed.
+`collections/requirements.yml` interface is committed. Renovate updates those
+Git pins, Python dependencies, GitHub Actions, and digest-pinned images.
 
 The validation target parses inventory, syntax-checks every playbook, and runs
 the production lint profile. It also runs `detect-secrets` against the intended
