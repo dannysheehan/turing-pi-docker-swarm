@@ -1,46 +1,8 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
-    "config:recommended",
-    "helpers:pinGitHubActionDigests"
+    "github>dannysheehan/security-standards:renovate#43a6a38a07931fe1a23a82833cfd1f79a6aded5b"
   ],
-  "minimumReleaseAge": "7 days",
-  "internalChecksFilter": "strict",
-  "automerge": false,
-  "packageRules": [
-    {
-      "description": "Pin GitHub Actions and pre-commit hooks to commit SHAs",
-      "matchManagers": [
-        "github-actions",
-        "pre-commit"
-      ],
-      "pinDigests": true
-    },
-    {
-      "description": "Pin Docker images to tag@sha256 digests",
-      "matchDatasources": [
-        "docker"
-      ],
-      "pinDigests": true
-    },
-    {
-      "description": "Keep Ansible collection Git installs pinned to the release-tag commit",
-      "matchDepTypes": [
-        "ansible-git"
-      ],
-      "pinDigests": true
-    },
-    {
-      "description": "GHCR and similar registries may omit release timestamps; review those Docker updates manually",
-      "matchDatasources": [
-        "docker"
-      ],
-      "minimumReleaseAgeBehaviour": "timestamp-optional"
-    }
-  ],
-  "vulnerabilityAlerts": {
-    "minimumReleaseAge": null
-  },
   "ansible-galaxy": {
     "enabled": false
   },
@@ -70,6 +32,22 @@
         "# renovate: datasource=(?<datasource>[^\\s]+) depName=(?<depName>[^\\s]+)(?: versioning=(?<versioning>[^\\s]+))?(?: extractVersion=(?<extractVersion>[^\\s]+))?\\n[^\\n@]*?[:=][ \\t]*[\"']?(?<currentValue>[^\\s\"'#@]+)[\"']?[ \\t]*(?:#[^\\n]*)?(?:\\n|$)"
       ],
       "versioningTemplate": "{{#if versioning}}{{{versioning}}}{{else}}semver-coerced{{/if}}"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Keep Ansible collection Git installs pinned to the release-tag commit",
+      "matchDepTypes": [
+        "ansible-git"
+      ],
+      "pinDigests": true
+    },
+    {
+      "description": "Review Docker digest updates when the registry omits a release date",
+      "matchDatasources": [
+        "docker"
+      ],
+      "minimumReleaseAgeBehaviour": "timestamp-optional"
     }
   ]
 }
