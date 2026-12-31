@@ -61,7 +61,7 @@ traefik_acme_storage_dir: /mnt/dietpi_userdata/traefik
 traefik_komodo_backend_url: http://komodo-core:9120
 
 # renovate: datasource=docker depName=ghcr.io/moghtech/komodo-core versioning=docker
-komodo_image: ghcr.io/moghtech/komodo-core:2.3.2@sha256:7ae1d1547b16f1fd88902050105d80bbefc41b3023baf1f6dbc2b8df47ecb526
+komodo_image: ghcr.io/moghtech/komodo-core:2.4.0@sha256:696ccc8a657c7ebb1020ef3adfd4c02e360f11bd9f58867b01adc36c6bd871aa
 komodo_stack_name: komodo
 komodo_stack_dir: /opt/ansible/komodo
 # Derived from komodo_domain, which the ignored local.yml supplies. Keeping the
@@ -125,8 +125,8 @@ komodo_db_readiness_retries: 60
 komodo_db_readiness_delay: 5
 
 komodo_periphery_enabled: true
-komodo_periphery_version: v2.3.2
-komodo_periphery_checksum: sha256:67c107c2670ac3aa9202df57b92b706eee4fef9620e8fafe733d9df3a66b5a5b
+komodo_periphery_version: v2.4.0
+komodo_periphery_checksum: sha256:a16afafc8887c0cc7066a13658bcda4bd45e6b20f5055be4266e9845bcc232c8
 komodo_periphery_root_directory: /etc/komodo
 komodo_periphery_core_address: "{{ komodo_host }}"
 komodo_periphery_outbound: true
