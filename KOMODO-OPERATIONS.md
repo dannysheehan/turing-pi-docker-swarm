@@ -59,6 +59,15 @@ docker exec "$cid" psql -U komodo_user -d postgres -tAc \
 the MongoDB wire protocol until they are, and Komodo Core will crash-loop
 against a database that lacks them.
 
+## Before deploying Komodo 2.4
+
+Take a fresh database backup and verify it on the backup share before
+starting the new Core. Keep the pre-upgrade backup and previous image
+digest together. A downgrade requires restoring the pre-upgrade database.
+Verify that each Periphery agent uses key authentication before upgrading.
+[Komodo 2.4 release notes](https://github.com/moghtech/komodo/releases/tag/v2.4.0)
+describe the database changes and removal of Periphery passkey authentication.
+
 ## Backups
 
 Komodo backs up its own database through the **Backup Core Database**
@@ -547,7 +556,7 @@ Expected result of a healthy deployment:
 |---|---|
 | `docker service ls` | `komodo_postgres`, `komodo_ferretdb`, `komodo_komodo-core` all `1/1`; `traefik_traefik` `3/3` |
 | Postgres extensions | `documentdb` and `documentdb_core` both present |
-| `km list servers` | all seven `Ok`, Periphery `2.3.2`, `address` empty (outbound mode) |
+| `km list servers` | all seven `Ok`, Periphery `2.4.0`, `address` empty (outbound mode) |
 | `km list swarms` | `production-swarm` `Healthy`, exactly three manager `server_ids` |
 | Swarm nodes | seven discovered: three `manager`, four `worker`, all `ready`/`active` |
 | Onboarding keys | none enabled |
