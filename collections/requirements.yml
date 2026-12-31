@@ -13,7 +13,7 @@ collections:
   # collection: community.general
   - name: https://github.com/ansible-collections/community.general.git
     type: git
-    version: "b769653cf67fe38095746e3d97739860c4c1a6f2" # tag=13.3.0  # pragma: allowlist secret
+    version: "f48609fcd539cb4dbecddbaaec4f3e1bcca86225" # tag=13.5.2  # pragma: allowlist secret
   # collection: community.library_inventory_filtering_v1
   - name: https://github.com/ansible-collections/community.library_inventory_filtering.git
     type: git
