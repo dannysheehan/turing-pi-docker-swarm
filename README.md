@@ -58,14 +58,15 @@ collection discovery to this repository and stores controller runtime data and
 connection sockets under `.ansible/`:
 
 ```sh
-uv sync --frozen
-uv run --frozen ansible-galaxy collection install --no-deps \
-  --collections-path collections \
-  -r collections/requirements.yml
+make setup
 make validate
 ```
 
-After the lock file exists, `make setup` performs the first two commands.
+Each setup builds the collections in an empty directory and replaces the
+generated `collections/ansible_collections/` tree. Keep local work outside it.
+Validation checks the requirements and installed files against a local
+receipt in `.ansible/`. This detects stale or modified installs between runs.
+The receipt is local state and cannot authenticate a compromised controller.
 Every validation command runs through `uv run --frozen`, so it cannot silently
 resolve newer controller dependencies. Installed collection content lives under
 the ignored `collections/ansible_collections/` tree; only the pinned

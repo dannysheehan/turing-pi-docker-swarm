@@ -5,9 +5,7 @@ UV_RUN := uv run --frozen
 setup:
 	@command -v git >/dev/null || { echo "git is required to install collections from upstream Git repositories" >&2; exit 1; }
 	uv sync --frozen
-	$(UV_RUN) ansible-galaxy collection install --no-deps \
-		--collections-path collections \
-		-r collections/requirements.yml
+	$(UV_RUN) python scripts/check-collections.py --install
 
 validate: versions inventory syntax lint scripts secrets guard
 
@@ -20,7 +18,7 @@ inventory:
 
 syntax:
 	@for playbook in $$(find . -maxdepth 1 -name '*.yml' ! -name 'hosts.yml' -print | sort); do \
-		$(UV_RUN) ansible-playbook --syntax-check "$$playbook"; \
+		$(UV_RUN) ansible-playbook --syntax-check "$$playbook" || exit 1; \
 	done
 
 lint:
