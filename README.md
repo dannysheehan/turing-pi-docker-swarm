@@ -36,17 +36,22 @@ Ansible switches the live node to custom mode 0 and installs Chrony.
 
 ## Controller setup and validation
 
-Create the ignored live inventory and deployment configuration from their
-sanitized examples before the first run:
+Live inventory and site values come from the private
+`~/PROJECTS/homelab-inventory` checkout. `ansible.cfg` points at
+`inventories/turing-pi` in that repository. The encrypted vault file lives
+beside those inventory vars. Keep the vault password off Git.
+
+Public clones and CI do not have the private inventory. Copy the sanitized
+examples and point Ansible at them before validation:
 
 ```sh
 cp hosts.yml.example hosts.yml
 cp group_vars/all/local.yml.example group_vars/all/local.yml
+ANSIBLE_INVENTORY=hosts.yml make validate
 ```
 
-Replace every documentation address, cluster ID, NAS path, timezone, and
-1Password reference in those local files. Neither live file is intended for
-source control.
+The example files use documentation addresses only. Do not copy live
+addresses back into this repository.
 
 Use `uv` to create and synchronize the locked controller environment. Ansible
 collections install only from their upstream Git repositories, pinned to the
@@ -81,10 +86,12 @@ remains enabled and SSH pipelining is enabled. Managed nodes use
 
 ## Public repository safety
 
-The live `hosts.yml`, `group_vars/all/local.yml`, encrypted or plaintext
-`group_vars/all/vault.yml`, historical infrastructure reviews, controller
-runtime files, downloaded collections, environment files, keys, logs, and
-backup archives are ignored. Commit the corresponding `.example` files only.
+The live inventory and site values belong in the private homelab inventory
+repository. Ignored leftovers `hosts.yml` and `group_vars/all/local.yml`,
+encrypted or plaintext vault files, historical infrastructure
+reviews, controller runtime files, downloaded collections, environment files,
+keys, logs, and backup archives stay out of this public tree. Commit the
+corresponding `.example` files only.
 
 Before the first public commit, run `make validate`, initialize Git, stage the
 intended files, and inspect both the file list and staged diff:
@@ -141,8 +148,8 @@ komodo_onboarding_api_key_secret_reference: op://Automation/Komodo/bootstrap-api
 komodo_onboarding_api_secret_secret_reference: op://Automation/Komodo/bootstrap-api-secret
 ```
 
-These are examples; put the real references only in the ignored
-`group_vars/all/local.yml` file.
+These are examples; put the real references only in the private inventory
+`group_vars`.
 
 Komodo local authentication is enabled by default. On a fresh deployment, Core
 creates the initial administrator from the configured username and password, so
@@ -189,7 +196,7 @@ enrollment flow with:
 
 ```sh
 uv run --frozen ansible-playbook 04-services.yml \
-  -i hosts.yml --tags komodo,periphery,onboarding --ask-vault-pass
+  --tags komodo,periphery,onboarding --ask-vault-pass
 ```
 
 Ansible logs in with the initialization administrator, creates a 30-minute
@@ -207,19 +214,21 @@ to scheduled tasks when 1Password is unavailable. A new convergence or secret
 rotation still requires controller access to 1Password.
 
 Host-level operational secrets that are not consumed by Swarm services remain
-in Ansible Vault. Create the automatically loaded Vault file from the
-non-loaded example, replace every placeholder, and encrypt it before running a
-Vault-dependent playbook:
+in Ansible Vault. Create the vault file from the example, replace every
+placeholder, encrypt it, and store the encrypted file in the private inventory
+checkout:
 
 ```sh
-cp group_vars/all/vault.yml.example group_vars/all/vault.yml
-uv run --frozen ansible-vault encrypt group_vars/all/vault.yml
+cp group_vars/all/vault.yml.example \
+  ~/PROJECTS/homelab-inventory/inventories/turing-pi/group_vars/all/vault.yml
+uv run --frozen ansible-vault encrypt \
+  ~/PROJECTS/homelab-inventory/inventories/turing-pi/group_vars/all/vault.yml
 ```
 
-The repository intentionally ignores `group_vars/all/vault.yml`, including its
-encrypted form, to avoid publishing ciphertext for offline password attacks.
-Never commit its plaintext form or a Vault password file. Its decrypted
-variables are:
+This public repository ignores any leftover `group_vars/all/vault.yml`.
+Never commit vault plaintext, ciphertext, or a vault password file here. The
+encrypted file belongs in the private inventory repository so another desktop
+can clone it. Its decrypted variables are:
 
 ```yaml
 vault_keepalived_auth_pass: exactly8
@@ -268,7 +277,7 @@ uv run --frozen ansible-playbook 04-services.yml --tags images --check --diff
 uv run --frozen ansible-playbook 04-services.yml --tags images
 ```
 
-If an encrypted `group_vars/all/vault.yml` is present, add `--ask-vault-pass`:
+If the encrypted inventory vault file is present, add `--ask-vault-pass`:
 Ansible loads inventory variables even though these tasks use no Vault values.
 
 Use `01-provision.yml --tags dns` to reconcile only DNS. The resolver list
@@ -300,8 +309,8 @@ uv run --frozen ansible-playbook 03-swarm-bootstrap.yml \
 ```
 
 The play refuses check mode, requires all seven nodes to be inactive, and
-never removes Swarm state. Record the generated ID it prints in the ignored
-`group_vars/all/local.yml`, then run `03-swarm-init.yml` or `site.yml` to join
+never removes Swarm state. Record the generated ID it prints in the private
+inventory `group_vars`, then run `03-swarm-init.yml` or `site.yml` to join
 the other managers and workers. Do not use first initialization after state
 loss; restore the encrypted Swarm backup so the recorded cluster identity is
 preserved.

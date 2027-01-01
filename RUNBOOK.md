@@ -5,7 +5,7 @@ category. Read the triage section first; it tells you which scenario you are in.
 
 Placeholders: `<komodo-domain>` is the Komodo hostname, `<db-host>` the external
 PostgreSQL host, `<nas>` the NFS server. Real values are in the ignored
-`group_vars/all/local.yml`.
+private inventory `group_vars`.
 
 ## The short answer
 

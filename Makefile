@@ -7,6 +7,8 @@ setup:
 	uv sync --frozen
 	$(UV_RUN) python scripts/check-collections.py --install
 
+# Live operator runs use ansible.cfg. CI and public clones set
+# ANSIBLE_INVENTORY=hosts.yml after copying the sanitized examples.
 validate: versions inventory syntax lint scripts secrets guard
 
 versions:
