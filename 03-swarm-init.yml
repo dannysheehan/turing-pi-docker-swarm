@@ -36,7 +36,7 @@
           convergence never creates a new random cluster or replaces recorded
           Swarm state. For a genuinely new installation, run
           03-swarm-bootstrap.yml with its explicit confirmation, record the
-          generated cluster ID in group_vars/all/local.yml, then rerun this
+          generated cluster ID in the private inventory group_vars, then rerun this
           playbook. For lost state, use the documented restore workflow.
 
     - name: Read authoritative Swarm cluster ID

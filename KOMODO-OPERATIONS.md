@@ -324,10 +324,10 @@ keys.
 
 ```sh
 uv run --frozen ansible-playbook 96-komodo-teardown.yml \
-  -i hosts.yml -e komodo_teardown_confirm=true --ask-vault-pass
+  -e komodo_teardown_confirm=true --ask-vault-pass
 
 uv run --frozen ansible-playbook 04-services.yml \
-  -i hosts.yml --ask-vault-pass
+  --ask-vault-pass
 ```
 
 The rebuild re-onboards every Periphery agent, so the Server resources come
@@ -388,7 +388,7 @@ pass them through shell history. Use finite expiry periods for automation keys.
 Ansible initially authenticates with the initialization administrator stored
 in 1Password. Before enabling two-factor authentication for that user, create
 a finite-lived administrator API key, store both values in 1Password, and set
-the following references in the ignored `group_vars/all/local.yml`:
+the following references in the private inventory `group_vars`:
 
 ```yaml
 komodo_onboarding_api_key_secret_reference: op://Turing-Pi/Komodo/bootstrap-api-key
@@ -418,7 +418,7 @@ Run it with:
 
 ```sh
 uv run --frozen ansible-playbook 04-services.yml \
-  -i hosts.yml --ask-vault-pass
+  --ask-vault-pass
 ```
 
 To reconcile only the Komodo enrollment portion against an already healthy
@@ -426,7 +426,7 @@ Core and Traefik deployment:
 
 ```sh
 uv run --frozen ansible-playbook 04-services.yml \
-  -i hosts.yml --tags komodo,periphery,onboarding --ask-vault-pass
+  --tags komodo,periphery,onboarding --ask-vault-pass
 ```
 
 Periphery runs in outbound mode using `core_address` and `connect_as`. The
@@ -468,7 +468,7 @@ Periphery private key, review the unexpected key change first, then explicitly
 authorize only the affected inventory names:
 
 ```sh
-uv run --frozen ansible-playbook 04-services.yml -i hosts.yml \
+uv run --frozen ansible-playbook 04-services.yml \
   --tags onboarding,periphery \
   -e '{"komodo_onboarding_rekey_servers":["tpi-wrk-01"],"komodo_onboarding_rekey_confirm":true}' \
   --ask-vault-pass
@@ -499,7 +499,7 @@ rm -f "$HOME/.config/komodo/day2-key.json"
 
 The starter declarations are in `komodo-infra/`. Server and Swarm resources are
 deliberately not declared there: Ansible creates them through the Komodo API
-from `hosts.yml`, which is their single source of truth. Create the first
+from the private Turing Pi inventory, which is their single source of truth. Create the first
 Resource Sync through the Komodo API or UI and select only the Day-2 paths:
 
 1. point it at the repository and intended branch;

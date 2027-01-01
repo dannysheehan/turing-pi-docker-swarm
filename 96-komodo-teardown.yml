@@ -8,7 +8,7 @@
 # must be onboarded again.
 #
 #   uv run --frozen ansible-playbook 96-komodo-teardown.yml \
-#     -i hosts.yml -e komodo_teardown_confirm=true --ask-vault-pass
+#     -e komodo_teardown_confirm=true --ask-vault-pass
 
 - name: Remove the Komodo stack from the Swarm
   hosts: primary_manager

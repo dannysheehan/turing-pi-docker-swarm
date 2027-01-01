@@ -64,9 +64,10 @@ traefik_komodo_backend_url: http://komodo-core:9120
 komodo_image: ghcr.io/moghtech/komodo-core:2.4.0@sha256:696ccc8a657c7ebb1020ef3adfd4c02e360f11bd9f58867b01adc36c6bd871aa
 komodo_stack_name: komodo
 komodo_stack_dir: /opt/ansible/komodo
-# Derived from komodo_domain, which the ignored local.yml supplies. Keeping the
-# real hostname out of the tracked tree matches hosts.yml.example and
-# local.yml.example, which use the documentation ranges only.
+# Derived from komodo_domain, which the private inventory group_vars supply.
+# CI copies local.yml.example over the same keys. Keeping the real hostname
+# out of the tracked tree matches hosts.yml.example and local.yml.example,
+# which use the documentation ranges only.
 komodo_host: "https://{{ komodo_domain }}"
 komodo_local_auth: true
 komodo_disable_user_registration: true
@@ -96,7 +97,7 @@ komodo_ferretdb_image: ghcr.io/ferretdb/ferretdb:2.7.0@sha256:5706414241eb84f051
 # so a root-owned secret would be unreadable to it.
 komodo_ferretdb_uid: 1000
 komodo_ferretdb_gid: 1000
-# komodo_pg_host lives in the ignored local.yml: it is deployment-specific.
+# komodo_pg_host lives in the private inventory group_vars: it is deployment-specific.
 komodo_pg_port: 5432
 komodo_pg_database: postgres
 komodo_db_user: komodo_user
@@ -140,8 +141,9 @@ komodo_onboarding_expiry_minutes: 30
 komodo_onboarding_swarm_name: production-swarm
 komodo_onboarding_swarm_send_unhealthy_alerts: true
 # NOTE: files in group_vars/all/ load alphabetically and later files win, so
-# anything defined here SHADOWS group_vars/all/local.yml. Deployment-specific
-# values must therefore live only in local.yml, never here. Secure defaults for
+# anything defined here SHADOWS the private inventory group_vars and the CI
+# local.yml copy. Deployment-specific values must therefore live only in those
+# site files, never here. Secure defaults for
 # these keys come from roles/komodo_onboarding/defaults/main.yml, and the
 # playbook-level uses apply `| default(true)`.
 komodo_onboarding_rekey_servers: []

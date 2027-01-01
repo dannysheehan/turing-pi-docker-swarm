@@ -84,5 +84,5 @@
         msg: >-
           New Swarm ID: {{ swarm_bootstrap_cluster_id.stdout }}. Set
           swarm_expected_cluster_id to this exact value in
-          group_vars/all/local.yml, then run 03-swarm-init.yml (or site.yml)
+          the private inventory group_vars, then run 03-swarm-init.yml (or site.yml)
           to join and validate the remaining nodes.

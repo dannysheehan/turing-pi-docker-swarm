@@ -17,7 +17,7 @@ Notes:
 - Do not store sensitive values in Git. Use your secret manager and Komodo
   variables.
 - Server and Swarm resources are **not** declared here. Ansible creates them
-  through the Komodo API from `hosts.yml`, so the inventory is their single
+  through the Komodo API from the private Turing Pi inventory, so that inventory is their single
   source of truth. Earlier revisions carried `servers.toml` and `swarm.toml`;
   they were removed because nothing read them and editing them had no effect.
 - Keep control-plane bootstrap resources (Traefik, FerretDB, Komodo Core,
