@@ -48,6 +48,13 @@
         "docker"
       ],
       "minimumReleaseAgeBehaviour": "timestamp-optional"
+    },
+    {
+      "description": "Keep the controller Python within the 3.14 range in pyproject.toml",
+      "matchFileNames": [
+        ".python-version"
+      ],
+      "allowedVersions": "/^3[.]14[.][0-9]+$/"
     }
   ]
 }
